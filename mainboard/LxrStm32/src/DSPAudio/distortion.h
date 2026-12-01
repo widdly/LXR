@@ -38,6 +38,7 @@
 #define DISTORTION_H_
 //--------------------------------------------------
 #include "stm32f4xx.h"
+#include "1PoleLp.h"
 //--------------------------------------------------
 typedef struct DistStruct
 {
@@ -48,6 +49,10 @@ typedef struct DistStruct
 void setDistortionShape(Distortion *dist, uint8_t shape);
 //--------------------------------------------------
 void calcDistBlock(const Distortion *dist, int16_t* buf, const uint8_t size);
+//--------------------------------------------------
+/* Session 040: calcDistBlock() with dist->shape smoothed per sample through
+   shapeSmooth (LXR-02 calcDistBlockFiltered()). Caller owns shapeSmooth. */
+void calcDistBlockSmoothed(const Distortion *dist, OnePoleFilter* shapeSmooth, int16_t* buf, const uint8_t size);
 //--------------------------------------------------
 float distortion_calcSampleFloat(const Distortion *dist, float x);
 //--------------------------------------------------

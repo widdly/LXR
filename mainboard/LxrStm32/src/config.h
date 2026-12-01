@@ -101,6 +101,12 @@
 // filtered voices +1.07 dB. 0: 0x70ff.
 #define LXR02_FILTER_GAIN 1
 
+// Drum 1-3 channel volume and distortion amount are applied per sample
+// through a one-pole smoother (coef 0.01, about 2 ms) instead of stepping
+// once per block: no zipper noise on knob/automation/morph moves.
+#define LXR02_SMOOTH_VOL_DRIVE 1
+#define LXR02_SMOOTH_COEF 0.01f
+
 #define USE_BOOTLOADER 1 	// if 1 the image will be loaded to offset 0x4000 (you also have to change stm32_flash.ld manually!!!)
 
 

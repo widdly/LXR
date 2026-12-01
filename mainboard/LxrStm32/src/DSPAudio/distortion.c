@@ -52,6 +52,18 @@ void calcDistBlock(const Distortion *dist, int16_t* buf, const uint8_t size)
 	}
 }
 //--------------------------------------------------
+void calcDistBlockSmoothed(const Distortion *dist, OnePoleFilter* shapeSmooth, int16_t* buf, const uint8_t size)
+{
+	uint8_t i;
+	for(i=0;i<size;i++)
+	{
+			const float shape = calcOnePole(shapeSmooth, dist->shape);
+			float x = buf[i]/32767.f;
+			x = (1+shape)*x/(1+shape*fabsf(x));
+			buf[i] = (x*32767);
+	}
+}
+//--------------------------------------------------
 
 float distortion_calcSampleFloat(const Distortion *dist, float x)
 {

@@ -120,6 +120,12 @@ void initDrumVoice()
 
 		slopeEg2_init(&voiceArray[i].oscVolEg);
 		setDistortionShape(&voiceArray[i].distortion, 2.f);
+#if LXR02_SMOOTH_VOL_DRIVE
+		initOnePole(&voiceArray[i].volSmooth);
+		setOnePoleCoef(&voiceArray[i].volSmooth, LXR02_SMOOTH_COEF);
+		initOnePole(&voiceArray[i].driveSmooth);
+		setOnePoleCoef(&voiceArray[i].driveSmooth, LXR02_SMOOTH_COEF);
+#endif
 
 #ifdef USE_AMP_FILTER
 		initOnePole(&voiceArray[i].ampFilter);
@@ -304,9 +310,20 @@ void calcDrumVoiceSyncBlock(const uint8_t voiceNr, int16_t* buf, const uint8_t s
 	}
 	//distortion
 #if (USE_FILTER_DRIVE == 0)
+#if LXR02_SMOOTH_VOL_DRIVE
+	calcDistBlockSmoothed(&voiceArray[voiceNr].distortion, &voiceArray[voiceNr].driveSmooth, buf, size);
+#else
 	calcDistBlock(&voiceArray[voiceNr].distortion,buf,size);
 #endif
+#endif
 	//channel volume
+#if LXR02_SMOOTH_VOL_DRIVE
+	for(uint8_t j=0;j<size;j++)
+	{
+		buf[j] *= calcOnePole(&voiceArray[voiceNr].volSmooth, voiceArray[voiceNr].vol);
+	}
+#else
 	bufferTool_addGain(buf,voiceArray[voiceNr].vol,size);
+#endif
 }
 //---------------------------------------------------

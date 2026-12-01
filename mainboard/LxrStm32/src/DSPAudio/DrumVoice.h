@@ -79,6 +79,10 @@ typedef struct VoiceStruct
 	float 		egValueOscVol;
 	float 		volEgValueBlock[OUTPUT_DMA_SIZE];
 	Distortion distortion;
+#if LXR02_SMOOTH_VOL_DRIVE
+	OnePoleFilter volSmooth;	// Session 040: per-sample smoothed vol (calcDrumVoiceSyncBlock)
+	OnePoleFilter driveSmooth;	// Session 040: per-sample smoothed distortion.shape
+#endif
 
 #if ENABLE_DRUM_SVF
 	ResonantFilter filter;
