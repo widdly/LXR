@@ -136,6 +136,14 @@ void HiHat_trigger( uint8_t vel, uint8_t isOpen, const uint8_t note)
 	               CymbalVoice.c trigger (same pattern). */
 	osc_resetSamplePlayback(&hatVoice.modOsc);
 	osc_resetSamplePlayback(&hatVoice.modOsc2);
+#if LXR02_MOD_PHASE_RESET
+	/* Session 040: LXR-02 also restarts both modulators at phase 0, so every
+	   hit has the same FM attack. This overrides the Session 039 choice above
+	   to leave periodic modulator phase free-running; set the config.h switch
+	   to 0 for that sound. Imported samples read samplePosition, not phase. */
+	hatVoice.modOsc.phase = 0;
+	hatVoice.modOsc2.phase = 0;
+#endif
 
 	osc_setBaseNote(&hatVoice.osc,note);
 	osc_setBaseNote(&hatVoice.modOsc,note);

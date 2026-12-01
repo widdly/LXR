@@ -172,6 +172,15 @@ void Drum_trigger(const uint8_t voiceNr, const uint8_t vol, const uint8_t note)
 			osc_resetSamplePlayback(&voiceArray[voiceNr].osc);
 		}
         
+#if LXR02_MOD_PHASE_RESET
+        // Session 040 (LXR-02): restart periodic FM modulators with the same
+        // start phases as the main osc, so every hit has the same FM attack.
+        if(voiceArray[voiceNr].modOsc.waveform == SINE)
+            voiceArray[voiceNr].modOsc.phase = 0x3ff<<20;
+        else if(voiceArray[voiceNr].modOsc.waveform > SINE && voiceArray[voiceNr].modOsc.waveform <= REC)
+            voiceArray[voiceNr].modOsc.phase = OSC_WAVETABLE_START_PHASE;
+        else
+#endif
         if(voiceArray[voiceNr].modOsc.waveform >  REC) {
             voiceArray[voiceNr].modOsc.phase = 0;
             // Same reset is needed when an imported sample is used as mod osc.

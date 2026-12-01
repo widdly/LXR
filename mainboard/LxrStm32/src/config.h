@@ -92,6 +92,11 @@
 #define OSC_WAVETABLE_START_PHASE	(0xff<<20)
 #endif
 
+// FM modulator phase on trigger. 1: drum 1-3 modOsc restarts at the main
+// osc start phases, hihat modOsc/modOsc2 at 0 (every hit has the same FM
+// attack). 0: periodic modulators free-run between hits (Session 039).
+#define LXR02_MOD_PHASE_RESET 1
+
 #define USE_BOOTLOADER 1 	// if 1 the image will be loaded to offset 0x4000 (you also have to change stm32_flash.ld manually!!!)
 
 
