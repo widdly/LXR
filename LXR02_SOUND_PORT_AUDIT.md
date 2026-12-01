@@ -1,6 +1,6 @@
 # LXR02_SOUND_PORT_AUDIT
 
-Session 040 plan. Status: **awaiting user review. No code changed.**
+Session 040 plan. Status: **approved and implemented** (commits `0b23a50`..`aa85936`). Durable record: `knowledge_files/log_archive/040_SESSION_HANDOFF_LOG.md`. This file can be deleted.
 
 ## Goal
 

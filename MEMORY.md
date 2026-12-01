@@ -95,7 +95,10 @@ make firmware
 - **Builds:** STM 248,020; AVR 56,570 of a 57,344 limit; `FIRMWARE.BIN` 305,408. The verbatim P3 host harness passes. Firmware version 1.03.
 - The root `S039_*.md` working docs are superseded: their content is in `knowledge_files/log_archive/039_SESSION_HANDOFF_LOG.md`, `MIDI_TABLE.md` and `COMMS_FLOW_SPEC.md`, and the user is deleting them.
 
+**Current status after Session 040 closeout (2026-12-02)**: LXR-02 voice sound ports on local branch `lxr02-sound-ports` (not pushed), **not hardware-tested**. Unconditional: SVF NaN/Inf integrator guard (`svf_sanitizeState()`), `FILTER_OFF` early return. Compile-time switches in STM `config.h`, all default 1 (0 = previous Catalyst sound): `LXR02_OSC_START_PHASE` (tri/saw/rec start at 1/4 cycle), `LXR02_MOD_PHASE_RESET` (drum 1-3 and hihat FM modulator phase reset on trigger; overrides the Session 039 hihat free-run choice), `LXR02_FILTER_GAIN` (0x7fff, +1.07 dB), `LXR02_SMOOTH_VOL_DRIVE` (drum 1-3 per-sample vol/distortion smoothing). AVR untouched. Do not port LXR-02 `REAL_FS`. Full detail and hardware checklist: `knowledge_files/log_archive/040_SESSION_HANDOFF_LOG.md`.
+
 Canonical current WIP docs:
+- `knowledge_files/log_archive/040_SESSION_HANDOFF_LOG.md`
 - `knowledge_files/log_archive/039_SESSION_HANDOFF_LOG.md`
 - `knowledge_files/log_archive/038_SESSION_HANDOFF_LOG.md`
 - `knowledge_files/log_archive/037_SESSION_HANDOFF_LOG.md`
@@ -531,6 +534,7 @@ Sample flash map:
 - SEQ16 temp pattern observation bodge remains in place until after the future refactor.
 - Preserve STM morph invariants while making Session 005 fixes: no AVR live morph fallback, no per-parameter valid arrays, no direct file/AVR writes into interpolation arrays.
 - **Session 038 MIDI roll fix awaits hardware verification** (Octatrack release with NOTE_ON velocity 0, a real `0x8n` sender, NRPN 93, stopped rolls, stop/start handover, a single first hit when a roll is held through Play), then commit on `dev-roll-midi`. Checklists are in `knowledge_files/log_archive/038_SESSION_HANDOFF_LOG.md`.
+- **Session 040 awaits hardware verification**: LXR-02 voice sound ports; checklist in `knowledge_files/log_archive/040_SESSION_HANDOFF_LOG.md`.
 - **Session 039 awaits hardware verification**: the ¢ glyph (LCD ROM 0x5C vs `¥`; CGRAM slot-1 fallback), ¢ UI, CC38 swap/NRPN 96, RPN null, roll NRPN 93-95 + PERF sync, imported-sample FM, hat modulator re-arm, RX C gate (routed but no effect), menu TX on DIN+USB including DAW record/playback, and **USB MIDI-out stress** (busy/DataIn/5 ms timeout, unplug, suspend; highest hardware-only risk). Consolidated checklist: `knowledge_files/log_archive/039_SESSION_HANDOFF_LOG.md`. Then commit P3.
 
 ### Current Temp Pattern / `.PRF` WIP Reminders
