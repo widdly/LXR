@@ -168,6 +168,10 @@ void SVF_calcBlockZDF(ResonantFilter* filter, const uint8_t type, int16_t* buf, 
 	const float R 	= filter->f >= 0.4499f ? 1 : filter->q;
 	const float ff 	= f*f;
 
+	// "off" used to run one full ZDF sample and then hit the switch default;
+	// the buffer passes through unfiltered either way (LXR-02 FILTER_OFF).
+	if(type == FILTER_OFF) return;
+
 	if(type == FILTER_NAIVE_2_POLE)
 	{
 

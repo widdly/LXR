@@ -66,7 +66,8 @@ enum filterTypeEnum
 	FILTER_UNITY_BP,
 	FILTER_NOTCH,
 	FILTER_PEAK,
-	FILTER_NAIVE_2_POLE
+	FILTER_NAIVE_2_POLE,
+	FILTER_OFF		// AVR filterTypes[] "off" (menu index 7 -> type 8): bypass
 };
 //----------------------------------------------------
 typedef struct ResoFilterStruct
