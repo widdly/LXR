@@ -78,6 +78,20 @@
 #define INTERPOLATE_OSC 1
 #define INTERPOLATE_FM_OSC 1
 
+//--- LXR-02 voice sound ports (Session 040) ---------------------------------
+// Each switch: 1 = LXR-02 behaviour, 0 = previous Catalyst sound.
+// Details: knowledge_files/log_archive/040_SESSION_HANDOFF_LOG.md
+
+// Tri/saw/rec trigger start phase. The 1024-entry wavetables index with
+// phase>>22, so 0xff<<20 started them at 1/16 cycle while sine starts at
+// 1/4 (0x3ff<<20 into a >>20 table). 1: start at 1/4 cycle like sine.
+#define LXR02_OSC_START_PHASE 1
+#if LXR02_OSC_START_PHASE
+#define OSC_WAVETABLE_START_PHASE	(0xff<<22)
+#else
+#define OSC_WAVETABLE_START_PHASE	(0xff<<20)
+#endif
+
 #define USE_BOOTLOADER 1 	// if 1 the image will be loaded to offset 0x4000 (you also have to change stm32_flash.ld manually!!!)
 
 

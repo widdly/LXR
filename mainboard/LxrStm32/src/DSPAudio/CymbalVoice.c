@@ -111,7 +111,7 @@ void Cymbal_trigger( const uint8_t vel, const uint8_t note)
 	if(cymbalVoice.osc.waveform == SINE)
 		cymbalVoice.osc.phase = (0x3ff<<20)*offset;//voiceArray[voiceNr].osc.startPhase ;
 	else if(cymbalVoice.osc.waveform > SINE && cymbalVoice.osc.waveform <= REC)
-		cymbalVoice.osc.phase = (0xff<<20)*offset;
+		cymbalVoice.osc.phase = OSC_WAVETABLE_START_PHASE*offset;
 	else {
 		cymbalVoice.osc.phase = 0;
 		// Imported one-shot samples must be re-armed on every trigger.

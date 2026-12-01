@@ -164,7 +164,7 @@ void Drum_trigger(const uint8_t voiceNr, const uint8_t vol, const uint8_t note)
 		if(voiceArray[voiceNr].osc.waveform == SINE)
 			voiceArray[voiceNr].osc.phase = 1024 + ( (0x3ff<<20) - 1024)*offset;//voiceArray[voiceNr].osc.startPhase ;
 		else if(voiceArray[voiceNr].osc.waveform > SINE && voiceArray[voiceNr].osc.waveform <= REC)
-			voiceArray[voiceNr].osc.phase = (0xff<<20)*offset;
+			voiceArray[voiceNr].osc.phase = OSC_WAVETABLE_START_PHASE*offset;
 		else {
 			voiceArray[voiceNr].osc.phase = 0;
 			// Imported samples carry one-shot/loop playback state outside phase.
