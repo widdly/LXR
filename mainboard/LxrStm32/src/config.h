@@ -97,6 +97,10 @@
 // attack). 0: periodic modulators free-run between hits (Session 039).
 #define LXR02_MOD_PHASE_RESET 1
 
+// SVF output gain (ResonantFilter.h FILTER_GAIN). 1: 0x7fff as LXR-02,
+// filtered voices +1.07 dB. 0: 0x70ff.
+#define LXR02_FILTER_GAIN 1
+
 #define USE_BOOTLOADER 1 	// if 1 the image will be loaded to offset 0x4000 (you also have to change stm32_flash.ld manually!!!)
 
 

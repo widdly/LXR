@@ -52,7 +52,11 @@
 #include "distortion.h"
 //----------------------------------------------------
 #define ENABLE_NONLINEAR_INTEGRATORS 	1
+#if LXR02_FILTER_GAIN
+#define FILTER_GAIN 					0x7fff	// Session 040: LXR-02 level, +1.07 dB
+#else
 #define FILTER_GAIN 					0x70ff
+#endif
 
 #define USE_SHAPER_NONLINEARITY 0
 
