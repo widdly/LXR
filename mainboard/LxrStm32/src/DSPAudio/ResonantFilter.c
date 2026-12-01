@@ -34,6 +34,7 @@
  */
 
 #include "ResonantFilter.h"
+#include <string.h>
 
 
 // to make the linker happy. __errno seems not defined
@@ -146,6 +147,19 @@ float softClipTwo(float in)
 	return in;
 }
 //------------------------------------------------------------------------------------
+/* WHAT: returns 0 for a NaN/Inf filter state value, else the value unchanged.
+   WHY:  one bad sample (e.g. extreme reso + drive) latches NaN into the ZDF
+         integrators and the voice stays silent until reboot (LXR-02 fix,
+         erica-synths/lxr-desktop-app ResonantFilter.c removeMaliciousSample()).
+         Tests the exponent bits instead of x != x, which -ffast-math folds
+         to false. */
+static inline float svf_sanitizeState(float x)
+{
+	uint32_t bits;
+	memcpy(&bits, &x, sizeof(bits));
+	return ((bits & 0x7F800000u) == 0x7F800000u) ? 0.f : x;
+}
+//------------------------------------------------------------------------------------
 void SVF_calcBlockZDF(ResonantFilter* filter, const uint8_t type, int16_t* buf, const uint8_t size)
 {
 	uint8_t i;
@@ -181,6 +195,8 @@ void SVF_calcBlockZDF(ResonantFilter* filter, const uint8_t type, int16_t* buf, 
 
 	} else {
 
+		filter->s1 = svf_sanitizeState(filter->s1);
+		filter->s2 = svf_sanitizeState(filter->s2);
 		for(i=0;i<size;i++)
 		{
 	#if USE_SHAPER_NONLINEARITY
