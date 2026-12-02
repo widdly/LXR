@@ -97,9 +97,12 @@ make firmware
 
 **Current status after Session 040 closeout (2026-12-02)**: LXR-02 voice sound ports on local branch `lxr02-sound-ports` (not pushed), **not hardware-tested**. Unconditional: SVF NaN/Inf integrator guard (`svf_sanitizeState()`), `FILTER_OFF` early return. Compile-time switches in STM `config.h`, all default 1 (0 = previous Catalyst sound): `LXR02_OSC_START_PHASE` (tri/saw/rec start at 1/4 cycle), `LXR02_MOD_PHASE_RESET` (drum 1-3 and hihat FM modulator phase reset on trigger; overrides the Session 039 hihat free-run choice), `LXR02_FILTER_GAIN` (0x7fff, +1.07 dB), `LXR02_SMOOTH_VOL_DRIVE` (drum 1-3 per-sample vol/distortion smoothing). AVR untouched. Do not port LXR-02 `REAL_FS`. Full detail and hardware checklist: `knowledge_files/log_archive/040_SESSION_HANDOFF_LOG.md`.
 
+**Current status after Session 042 closeout (2026-12-02)**: on `midi-kit-dump`, LFO/velocity dst received over Global MIDI are applied like front-panel target edits (`frontParser_applyLfoTarget()`/`frontParser_applyVelocityTarget()`), the 18 selectors are transmitted again, and `modNode_setDestination()` refuses `PAR_VEL_DEST_1..6` as a target. **Not hardware-tested.** Never reorder `modTargets[]`. Detail: `knowledge_files/log_archive/042_SESSION_HANDOFF_LOG.md`.
+
 **Current status after Session 041 closeout (2026-12-02)**: Global NRPN 97 kit dump on local branch `midi-kit-dump` (on top of `lxr02-sound-ports`, not pushed), **not hardware-tested**. NRPN 97 queues the current kit image (`kitEndpointParams[]`) into the menu TX queue (`outputControl_queueKitDumpTx()`), sent as ordinary Global CC/NRPN under the menu TX gate. Detail and checklist: `knowledge_files/log_archive/041_SESSION_HANDOFF_LOG.md`.
 
 Canonical current WIP docs:
+- `knowledge_files/log_archive/042_SESSION_HANDOFF_LOG.md`
 - `knowledge_files/log_archive/041_SESSION_HANDOFF_LOG.md`
 - `knowledge_files/log_archive/040_SESSION_HANDOFF_LOG.md`
 - `knowledge_files/log_archive/039_SESSION_HANDOFF_LOG.md`

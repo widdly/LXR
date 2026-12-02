@@ -50,6 +50,7 @@
 | 039 | 2026-10-16 | local branch `dev-roll-midi` (P1/P2 + plans in `cdc5242`; P3 staged, uncommitted), build- and host-harness-verified (hardware pending) | ¢ RxFilter twins swap Global CC38 to NRPN 96 (Elektron NRPN fix); RPN-null swallow; NRPN 94/95 roll note/velocity + PERF display sync; imported-sample FM; Hihat modulator re-arm; RX filter C now gates all incoming CCs; TX filter C now transmits menu edits as Global CC/NRPN; whole-message DIN/USB MIDI out and USB IN completion/timeout fix |
 | 040 | 2026-12-02 | local branch `lxr02-sound-ports` (7 commits on `master` `54f3356`, not pushed), build-verified (hardware pending) | LXR-02 voice sound ports: SVF NaN guard, FILTER_OFF early return, tri/saw/rec start phase, FM modulator phase reset, FILTER_GAIN 0x7fff, drum 1-3 vol/drive smoothing; 4 `LXR02_*` compile-time switches |
 | 041 | 2026-12-02 | local branch `midi-kit-dump` (on `lxr02-sound-ports`, not pushed), build-verified (hardware pending) | NRPN 97 kit dump: the current kit sent as Global CC/NRPN through the menu TX queue, for the lxr-editor Get button |
+| 042 | 2026-12-02 | local branch `midi-kit-dump`, build-verified (hardware pending) | LFO/velocity destinations applied when received over Global MIDI and transmitted again; velocity dst no longer a modulation target |
 
 ---
 
@@ -219,6 +220,10 @@ Ported the voice-sound changes of the LXR-02 firmware (`erica-synths/lxr-desktop
 Global NRPN 97 (any value) queues every Global-addressable sound parameter of the current kit image into the Session 039 menu TX queue, so an editor can read the kit after a load. Same gate (txf C, Global ch; request needs rxf C), pacing, coalescing and DIN/USB output as menu TX; the 18 target selectors stay excluded. STM only. Not hardware-tested.
 - **Find here**: `GLOBAL_MIDI_NRPN_KIT_DUMP`, `outputControl_queueKitDumpTx()`, `kitEndpointParams`, menu TX queue reuse, why not SysEx, editor Get button
 
+### 042 — Modulation Targets over MIDI (2026-12-02)
+Global MIDI velocity/LFO dst values (menu modTargets[] index) are now resolved and applied through the front-panel target code, and the Session 039 TX exclusion of the 18 selectors is removed. modNode_setDestination() maps PAR_VEL_DEST_1..6 targets to PAR_NONE. AVR modTargets[] and STM preset_modTargetParams[] verified identical (211). Not hardware-tested.
+- **Find here**: `frontParser_applyLfoTarget()`, `frontParser_applyVelocityTarget()`, `preset_resolveAutomationTargetSelector()`, `modTargets[]` selector domain, velocity-dst guard, TX exclusion removal
+
 ---
 
 ## Key Cross-Session Facts (quick lookup)
@@ -315,6 +320,7 @@ Global NRPN 97 (any value) queues every Global-addressable sound parameter of th
 | DIN MIDI out (`uart_sendMidi()`) and USB MIDI out (`usb_sendMidi()`) are whole-message-or-drop. USB IN transfers wait for `usbd_midi_DataIn()` with a 5 ms (20-SysTick) timeout and are discarded when not `USB_OTG_CONFIGURED` | 039 |
 | Imported-sample FM is read-offset phase modulation (`calcUserSampleOscFmBlock()`, `<<14` into the 17-bit frame domain); the play head advances unmodulated, so FM never changes one-shot length | 039 |
 | The AVR app must stay <= 57,344 bytes (bootloader at `0xE000`); Session 039 ended at 56,570 (774 free) | 039 |
+| Never remove or reorder AVR `modTargets[]` entries: kits store LFO/velocity dst as indices into it, and STM `preset_modTargetParams[]` must mirror it exactly | 042 |
 | LXR-02 `REAL_FS` (44140) is for its own I2S clock; LXR runs at 44002.76 Hz. Never port it (about +5.4 cents). Waveform index 6+ is imported samples, so a new oscillator waveform (e.g. LXR-02 PWM) needs a kit-format plan | 040 |
 
 
