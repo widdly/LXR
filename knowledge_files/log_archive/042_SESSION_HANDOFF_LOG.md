@@ -20,9 +20,9 @@
 
 | Commit | Change |
 |---|---|
-| `1e39a9f` | `modNode_setDestination()`: `PAR_VEL_DEST_1..6` → `PAR_NONE` for every node. `modTargets[]` entries kept so saved selector indices don't shift |
-| `7baaeec` | `frontParser_applyLfoTarget()` / `frontParser_applyVelocityTarget()` extracted from the front-panel handlers (behaviour unchanged). `globalMidiParser_applyRawParameter()` resolves and applies received `dst` through them. TX exclusion of the 18 selectors removed (menu TX and NRPN 97 dump include them). `MIDI_TABLE.md` "Modulation targets" |
-| `7ca33c7` | `FIRMWARE.BIN` |
+| `eec8784` | `modNode_setDestination()`: `PAR_VEL_DEST_1..6` → `PAR_NONE` for every node. `modTargets[]` entries kept so saved selector indices don't shift |
+| `dcab9ef` | `frontParser_applyLfoTarget()` / `frontParser_applyVelocityTarget()` extracted from the front-panel handlers (behaviour unchanged). `globalMidiParser_applyRawParameter()` resolves and applies received `dst` through them. TX exclusion of the 18 selectors removed (menu TX and NRPN 97 dump include them). `MIDI_TABLE.md` "Modulation targets" |
+| `49bdd99` | `FIRMWARE.BIN` (built while the NRPN 97 dump existed, so this image still answers NRPN 97) |
 
 ## Hardware Checklist (pending)
 
