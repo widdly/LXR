@@ -1,7 +1,7 @@
 # 041 Session Handoff Log — NRPN 97 Kit Dump
 
 **Date**: 2026-12-02
-**Working repository**: repository root, local branch `midi-kit-dump` from `lxr02-sound-ports` @ `1270893`. Not pushed.
+**Working repository**: repository root, local branch `midi-kit-dump` from `lxr02-sound-ports` @ `b6719dd`. Not pushed.
 
 **Status at end**:
 - STM32 + AVR + aggregate firmware build clean.

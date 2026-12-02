@@ -21,11 +21,11 @@
 
 | Commit | Change |
 |---|---|
-| `7e4080d` | dst voice-relative over Global MIDI: 0 = off, n = n-th target of the voice's section (LFO: its `voi`; velocity: its own voice). `preset_targetSelectorFromRelative()/ToRelative()` (`ParameterArray.c`, section table mirrors AVR `modTargetVoiceOffsets[]`), `globalMidiParser_rxValue()/txValue()`; RX in `globalMidiParser_applyRawParameter()`, TX in `outputControl_serviceMenuTx()`. Parameter echo above 127: STM sends `SEQ_CC 0x74 1` (`FRONT_SEQ_REPORT_PARAM_MSB`) first and the low 7 bits; AVR ORs bit 7 into the next `PARAM_CC`/`PARAM_CC2` |
-| `9277589` | SysEx kit dump, `MIDI/MidiKitDump.c`. Request `F0 7D 4C 58 52 01 F7` on DIN or USB; reply to the same port `F0 7D 4C 58 52 02 <ver 1> <count hi,lo> <229 × value hi,lo> <checksum> F7` from `kitEndpointParams[0..229)` (the `.SND` byte layout). Streamed by `kitDump_service()` in the main loop; meanwhile `uart_sendMidi()`/`usb_sendMidi()` drop non-realtime output on that port and the menu TX queue waits. `MIDI_TABLE.md` updated |
-| `2308253` | `FIRMWARE.BIN` |
+| `86ffbae` | dst voice-relative over Global MIDI: 0 = off, n = n-th target of the voice's section (LFO: its `voi`; velocity: its own voice). `preset_targetSelectorFromRelative()/ToRelative()` (`ParameterArray.c`, section table mirrors AVR `modTargetVoiceOffsets[]`), `globalMidiParser_rxValue()/txValue()`; RX in `globalMidiParser_applyRawParameter()`, TX in `outputControl_serviceMenuTx()`. Parameter echo above 127: STM sends `SEQ_CC 0x74 1` (`FRONT_SEQ_REPORT_PARAM_MSB`) first and the low 7 bits; AVR ORs bit 7 into the next `PARAM_CC`/`PARAM_CC2` |
+| `05267ee` | SysEx kit dump, `MIDI/MidiKitDump.c`. Request `F0 7D 4C 58 52 01 F7` on DIN or USB; reply to the same port `F0 7D 4C 58 52 02 <ver 1> <count hi,lo> <229 × value hi,lo> <checksum> F7` from `kitEndpointParams[0..229)` (the `.SND` byte layout). Streamed by `kitDump_service()` in the main loop; meanwhile `uart_sendMidi()`/`usb_sendMidi()` drop non-realtime output on that port and the menu TX queue waits. `MIDI_TABLE.md` updated |
+| `c24ad5e` | `FIRMWARE.BIN` |
 
-lxr-editor (separate repo, local, `4176099`): Get all uses the SysEx dump; Load/Save use `.SND`; P000 is the default kit; per-voice Load voice / Save voice; dst sent and received voice-relative.
+lxr-editor (separate repo, local, `17b0701`): Get all uses the SysEx dump; Load/Save use `.SND`; P000 is the default kit; per-voice Load voice / Save voice; dst sent and received voice-relative.
 
 ## Hardware Checklist (pending)
 

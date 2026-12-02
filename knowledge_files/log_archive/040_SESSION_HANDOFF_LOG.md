@@ -12,7 +12,7 @@
 - Every switch combination below builds with zero warnings in the touched files.
 - **Nothing hardware-tested.**
 
-Plan: root `LXR02_SOUND_PORT_AUDIT.md` (commit `f0f127b`). Its durable content is in this log, so it can be deleted after review.
+Plan: root `LXR02_SOUND_PORT_AUDIT.md` (commit `eb4018c`). Its durable content is in this log, so it can be deleted after review.
 
 ---
 
@@ -37,13 +37,13 @@ Not ported, with reasons:
 
 | Commit | Change | Switch (`config.h`, default 1) |
 |---|---|---|
-| `f0f127b` | Plan `LXR02_SOUND_PORT_AUDIT.md` | — |
-| `0b23a50` | SVF: zero NaN/Inf `s1`/`s2` at the top of each ZDF block (`svf_sanitizeState()`, exponent-bit test because `-ffast-math` folds `x != x`) | none |
-| `eb84c76` | SVF: `FILTER_OFF` (type 8, the existing AVR "off" entry) returns before any work. Previously it ran one ZDF sample per block, then hit the switch default. Output is the same | none |
-| `031cf22` | Tri/saw/rec trigger start phase `0xff<<20` → `0xff<<22` (1/4 cycle in the `>>22` tables, matching sine) in all four voice files via `OSC_WAVETABLE_START_PHASE` | `LXR02_OSC_START_PHASE` |
-| `2c4bd2a` | Drum 1-3 `modOsc` restarts on trigger: sine `0x3ff<<20`, tri/saw/rec `OSC_WAVETABLE_START_PHASE`, sample/noise branch unchanged. Hihat `modOsc`/`modOsc2` phase = 0 after the Session 039 re-arm | `LXR02_MOD_PHASE_RESET` |
-| `e4f9d91` | `FILTER_GAIN` 0x70ff → 0x7fff (+1.07 dB, all SVF types incl. LP2) | `LXR02_FILTER_GAIN` |
-| `aa85936` | Drum 1-3 per-sample one-pole smoothing (`LXR02_SMOOTH_COEF` 0.01) of `vol` and `distortion.shape`. New `calcDistBlockSmoothed()`. `DrumVoice.volSmooth`/`driveSmooth` | `LXR02_SMOOTH_VOL_DRIVE` |
+| `eb4018c` | Plan `LXR02_SOUND_PORT_AUDIT.md` | — |
+| `6ee5ab9` | SVF: zero NaN/Inf `s1`/`s2` at the top of each ZDF block (`svf_sanitizeState()`, exponent-bit test because `-ffast-math` folds `x != x`) | none |
+| `1e8acaa` | SVF: `FILTER_OFF` (type 8, the existing AVR "off" entry) returns before any work. Previously it ran one ZDF sample per block, then hit the switch default. Output is the same | none |
+| `8baca97` | Tri/saw/rec trigger start phase `0xff<<20` → `0xff<<22` (1/4 cycle in the `>>22` tables, matching sine) in all four voice files via `OSC_WAVETABLE_START_PHASE` | `LXR02_OSC_START_PHASE` |
+| `56a3d18` | Drum 1-3 `modOsc` restarts on trigger: sine `0x3ff<<20`, tri/saw/rec `OSC_WAVETABLE_START_PHASE`, sample/noise branch unchanged. Hihat `modOsc`/`modOsc2` phase = 0 after the Session 039 re-arm | `LXR02_MOD_PHASE_RESET` |
+| `ce2d502` | `FILTER_GAIN` 0x70ff → 0x7fff (+1.07 dB, all SVF types incl. LP2) | `LXR02_FILTER_GAIN` |
+| `2bc1809` | Drum 1-3 per-sample one-pole smoothing (`LXR02_SMOOTH_COEF` 0.01) of `vol` and `distortion.shape`. New `calcDistBlockSmoothed()`. `DrumVoice.volSmooth`/`driveSmooth` | `LXR02_SMOOTH_VOL_DRIVE` |
 
 ## Verification
 
