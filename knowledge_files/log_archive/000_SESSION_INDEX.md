@@ -51,6 +51,7 @@
 | 040 | 2026-12-02 | local branch `lxr02-sound-ports` (7 commits on `master` `54f3356`, not pushed), build-verified (hardware pending) | LXR-02 voice sound ports: SVF NaN guard, FILTER_OFF early return, tri/saw/rec start phase, FM modulator phase reset, FILTER_GAIN 0x7fff, drum 1-3 vol/drive smoothing; 4 `LXR02_*` compile-time switches |
 | 041 | 2026-12-02 | local branch `midi-kit-dump` (on `lxr02-sound-ports`, not pushed), build-verified (hardware pending) | NRPN 97 kit dump: the current kit sent as Global CC/NRPN through the menu TX queue, for the lxr-editor Get button |
 | 042 | 2026-12-02 | local branch `midi-kit-dump`, build-verified (hardware pending) | LFO/velocity destinations applied when received over Global MIDI and transmitted again; velocity dst no longer a modulation target |
+| 043 | 2026-12-02 | local branch `midi-kit-dump`, build-verified (hardware pending) | SysEx kit dump replaces NRPN 97; LFO/velocity dst travel voice-relative over MIDI; 8-bit parameter echo to the AVR |
 
 ---
 
@@ -224,6 +225,10 @@ Global NRPN 97 (any value) queues every Global-addressable sound parameter of th
 Global MIDI velocity/LFO dst values (menu modTargets[] index) are now resolved and applied through the front-panel target code, and the Session 039 TX exclusion of the 18 selectors is removed. modNode_setDestination() maps PAR_VEL_DEST_1..6 targets to PAR_NONE. AVR modTargets[] and STM preset_modTargetParams[] verified identical (211). Not hardware-tested.
 - **Find here**: `frontParser_applyLfoTarget()`, `frontParser_applyVelocityTarget()`, `preset_resolveAutomationTargetSelector()`, `modTargets[]` selector domain, velocity-dst guard, TX exclusion removal
 
+### 043 — SysEx Kit Dump, Voice-Relative dst (2026-12-02)
+NRPN 97 removed. `MidiKitDump.c` answers `F0 7D 4C 58 52 01 F7` (DIN or USB) on the same port with the 229 kit bytes (`.SND` layout, 2 × 7 bits each, checksum), streamed from the main loop while other non-realtime output on that port waits or drops. LFO/velocity dst go over Global MIDI as the n-th target of the voice (selectors reach 210). STM → AVR parameter echo carries bit 7 via `SEQ_CC 0x74`. Not hardware-tested.
+- **Find here**: `kitDump_*()`, SysEx format, USB SysEx packets via `usb_getMidi()`, `globalMidiParser_rxValue()/txValue()`, `preset_targetSelectorFromRelative()`, `FRONT_SEQ_REPORT_PARAM_MSB`
+
 ---
 
 ## Key Cross-Session Facts (quick lookup)
@@ -321,6 +326,8 @@ Global MIDI velocity/LFO dst values (menu modTargets[] index) are now resolved a
 | Imported-sample FM is read-offset phase modulation (`calcUserSampleOscFmBlock()`, `<<14` into the 17-bit frame domain); the play head advances unmodulated, so FM never changes one-shot length | 039 |
 | The AVR app must stay <= 57,344 bytes (bootloader at `0xE000`); Session 039 ended at 56,570 (774 free) | 039 |
 | Never remove or reorder AVR `modTargets[]` entries: kits store LFO/velocity dst as indices into it, and STM `preset_modTargetParams[]` must mirror it exactly | 042 |
+| Global MIDI carries LFO/velocity dst voice-relative (0 = off, n = n-th target of the voice); STM `preset_modTargetVoiceRange[]` must mirror AVR `modTargetVoiceOffsets[]` | 043 |
+| A STM → AVR data byte must be < 0x80; a parameter echo above 127 sends `SEQ_CC 0x74 1` first | 043 |
 | LXR-02 `REAL_FS` (44140) is for its own I2S clock; LXR runs at 44002.76 Hz. Never port it (about +5.4 cents). Waveform index 6+ is imported samples, so a new oscillator waveform (e.g. LXR-02 PWM) needs a kit-format plan | 040 |
 
 
