@@ -271,6 +271,22 @@ extern uint8_t midi_envPosition[6];
 void frontParser_parseUartData(unsigned char data);
 void frontParser_handleMidiMessage(void);
 void frontParser_applyParameterCommand(MidiMsg msg, uint8_t updateOriginalValue);
+
+/* APPLY LFO / VELOCITY MODULATION TARGET  (Session 042)
+   WHAT: stores a modulation target for LFO lfoNr / velocity modulator
+         velModNr (0..5) in the current Preset image (sideband + selector) and,
+         when applyLive, points the live modulation node at it.
+   WHY:  shared by the front-panel FRONT_CC_LFO_TARGET / FRONT_CC_VELO_TARGET
+         messages and Global MIDI PAR_TARGET_LFO / PAR_VEL_DEST receive, so a
+         target set over MIDI behaves exactly like one set in the menu.
+   INPUT:  destination - resolved parameter number (modTargets[].param), not
+           the menu selector index; applyLive - preset_shouldApplyIngressToLive().
+   ACCESSORS: frontParser_handleMidiMessage(), globalMidiParser_applyRawParameter().
+   AFFILIATES: preset_storeLfoDestinationIngress(),
+               preset_storeVelocityDestinationIngress(), modNode_setDestination(),
+               preset_resolveAutomationTargetSelector(). */
+void frontParser_applyLfoTarget(uint8_t lfoNr, uint8_t destination, uint8_t applyLive);
+void frontParser_applyVelocityTarget(uint8_t velModNr, uint8_t destination, uint8_t applyLive);
 void frontParser_serviceBackgroundSwapAck(void);
 uint8_t frontParser_isQuietUi();
 

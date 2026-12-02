@@ -471,9 +471,16 @@ The transmit address is the **inverse of the receive tables** (`globalMidiParser
 
 ### Exclusions (return GLOBAL_MIDI_TX_NONE)
 
-- **18 target selectors:** `PAR_VEL_DEST_1..6`, `PAR_VOICE_LFO1..6`, `PAR_TARGET_LFO1..6` — their receive value domain is unverified against the menu's `modTargets` index.
+- (Removed in Session 042: the 18 target selectors `PAR_VEL_DEST_1..6`, `PAR_VOICE_LFO1..6`, `PAR_TARGET_LFO1..6` are now transmitted. See "Modulation targets" below.)
 - Parameters with no Global mapping: envelope position 1–6, per-voice morph, kit version, reserved slots.
 - CC0/1/6/98/99 never come out of the reverse table because those receive-table slots are `PAR_NONE`.
+
+### Modulation targets (Session 042)
+
+- **Value domain:** velocity `dst` (NRPN 21–26), LFO `voi` (NRPN 33–38) and LFO `dst` (NRPN 39–44) carry the same byte the menu stores. For `dst` that is the index into the AVR `modTargets[]` list (`Menu/Cc2Text.c`), which `preset_modTargetParams[]` (STM `Preset/ParameterArray.c`) mirrors entry for entry (211 entries, checked in Session 042). `voi` is 1–6.
+- **Receive:** after the normal store, `globalMidiParser_applyRawParameter()` resolves a `dst` index with `preset_resolveAutomationTargetSelector()` and applies it through `frontParser_applyLfoTarget()` / `frontParser_applyVelocityTarget()`, the same code the front panel's `CC_LFO_TARGET` / `CC_VELO_TARGET` use. LFO `voi` is stored only: it narrows the menu's `dst` list, and the `dst` index already identifies the voice.
+- **Transmit:** menu edits and the NRPN 97 kit dump include all 18.
+- **Velocity `dst` is not a modulation target:** `modNode_setDestination()` maps any LFO or velocity target of `PAR_VEL_DEST_1..6` (selectors 11, 46, 81, 119, 148, 183) to `PAR_NONE`. Modulating it did arithmetic on a parameter number. The `modTargets[]` entries stay, so saved selector indices do not shift.
 
 ### ¢ mirror
 

@@ -357,6 +357,26 @@ static void globalMidiParser_applyRawParameter(uint16_t rawParam,
       apply id carried in internalMsg.data1. */
    frontParser_applyParameterCommand(internalMsg, 0);
 
+   /* MODULATION TARGETS OVER MIDI  (Session 042)
+      WHAT: LFO dst / velocity dst values are the menu's modTargets[] selector
+            index (the same byte the menu stores and Global TX sends). Resolve
+            it to the parameter number and apply it as the front panel's
+            CC_LFO_TARGET / CC_VELO_TARGET would.
+      WHY:  the generic apply above is a no-op for these parameters, so a
+            target received over MIDI used to be stored but never routed.
+            LFO voi needs nothing here: it only narrows the menu's dst list. */
+   if(updateOriginalValue)
+   {
+      if(rawParam >= PAR_TARGET_LFO1 && rawParam <= PAR_TARGET_LFO6)
+         frontParser_applyLfoTarget((uint8_t)(rawParam - PAR_TARGET_LFO1),
+                                    (uint8_t)preset_resolveAutomationTargetSelector(value),
+                                    preset_shouldApplyIngressToLive());
+      else if(rawParam >= PAR_VEL_DEST_1 && rawParam <= PAR_VEL_DEST_6)
+         frontParser_applyVelocityTarget((uint8_t)(rawParam - PAR_VEL_DEST_1),
+                                         (uint8_t)preset_resolveAutomationTargetSelector(value),
+                                         preset_shouldApplyIngressToLive());
+   }
+
    if((midiParser_txRxFilter & 0x04) && updateOriginalValue)
    {
       if(seq_recordActive)
@@ -708,18 +728,9 @@ void globalMidiParser_setCc38Swap(uint8_t enabled)
 static uint8_t globalMidiParser_txAddress[END_OF_SOUND_PARAMETERS];
 static uint8_t globalMidiParser_txAddressBuilt = 0;
 
-/* TX EXCLUSION TEST  (Session 039 P3)
-   WHAT: true for the 18 modulation target selectors (user decision 4).
-   WHY:  the menu stores a modTargets index for these and receive stores the
-         NRPN value raw; the two domains are not verified to match.
-   INPUT: rawParam. OUTPUT: 1 excluded, 0 allowed.
-   ACCESSORS: globalMidiParser_buildTxAddressTable(). */
-static uint8_t globalMidiParser_isTxExcluded(uint16_t rawParam)
-{
-   return (uint8_t)(((rawParam >= PAR_VEL_DEST_1) && (rawParam <= PAR_VEL_DEST_6))
-                 || ((rawParam >= PAR_VOICE_LFO1) && (rawParam <= PAR_VOICE_LFO6))
-                 || ((rawParam >= PAR_TARGET_LFO1) && (rawParam <= PAR_TARGET_LFO6)));
-}
+/* TX EXCLUSION TEST  (Session 039 P3) removed in Session 042: the 18 target
+   selectors are now applied on receive (globalMidiParser_applyRawParameter())
+   in the same selector-index domain the menu stores and TX sends. */
 
 /* TX REVERSE TABLE BUILDER  (Session 039 P3)
    WHAT: inverts globalMidiParser_nrpnToRawParam[] first, then
@@ -739,7 +750,7 @@ static void globalMidiParser_buildTxAddressTable(void)
    for(i = 0; i < nrpnCount; i++)
    {
       const uint16_t raw = globalMidiParser_nrpnToRawParam[i];
-      if(raw == PAR_NONE || raw >= END_OF_SOUND_PARAMETERS || globalMidiParser_isTxExcluded(raw))
+      if(raw == PAR_NONE || raw >= END_OF_SOUND_PARAMETERS)
          continue;
       globalMidiParser_txAddress[raw] = (uint8_t)(128u + i);
    }
@@ -747,7 +758,7 @@ static void globalMidiParser_buildTxAddressTable(void)
    for(i = 2; i < 128; i++)
    {
       const uint16_t raw = globalMidiParser_ccToRawParam[i];
-      if(raw == PAR_NONE || raw >= END_OF_SOUND_PARAMETERS || globalMidiParser_isTxExcluded(raw))
+      if(raw == PAR_NONE || raw >= END_OF_SOUND_PARAMETERS)
          continue;
       globalMidiParser_txAddress[raw] = (uint8_t)i;
    }

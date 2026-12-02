@@ -317,6 +317,55 @@ static void frontParser_nrpnHandler(uint16_t value)
 }
 //-----------------------------------------------------------
 /* Apply an internal CC/CC2-shaped parameter command to live DSP state. */
+/* APPLY LFO TARGET (moved from FRONT_CC_LFO_TARGET, Session 042); see header. */
+void frontParser_applyLfoTarget(uint8_t lfoNr, uint8_t destination, uint8_t applyLive)
+{
+   preset_storeLfoDestinationIngress(lfoNr, destination);
+
+   if(!applyLive)
+   {
+      /* RESTORE: Endpoint-copy automation target sidebands are stored only.
+         They must not touch the currently sounding modulation nodes. */
+      return;
+   }
+
+   switch(lfoNr)
+   {
+      case 0:
+      case 1:
+      case 2:	modNode_setDestination(&voiceArray[lfoNr].lfo.modTarget, destination);
+         break;
+      case 3:	modNode_setDestination(&snareVoice.lfo.modTarget, destination);
+         break;
+      case 4:	modNode_setDestination(&cymbalVoice.lfo.modTarget, destination);
+         break;
+      case 5:	modNode_setDestination(&hatVoice.lfo.modTarget, destination);
+         break;
+      default:
+         break;
+   }
+}
+
+/* APPLY VELOCITY TARGET (moved from FRONT_CC_VELO_TARGET, Session 042); see header. */
+void frontParser_applyVelocityTarget(uint8_t velModNr, uint8_t destination, uint8_t applyLive)
+{
+   preset_storeVelocityDestinationIngress(velModNr, destination);
+
+   if(!applyLive)
+   {
+      /* RESTORE: Endpoint-copy automation target sidebands are stored only.
+         They must not touch the currently sounding modulation nodes. */
+      return;
+   }
+
+   /* Voice morph is not a live velocity modulation target; keep
+      PAR_MORPH_* out of the generic velocity node. */
+   if(destination >= PAR_MORPH_DRUM1 && destination <= PAR_MORPH_HIHAT)
+      modNode_setDestination(&velocityModulators[velModNr], PAR_NONE);
+   else
+      modNode_setDestination(&velocityModulators[velModNr], destination);
+}
+
 void frontParser_applyParameterCommand(MidiMsg msg, uint8_t updateOriginalValue)
 {
    if(msg.status == MIDI_CC)
@@ -2085,33 +2134,9 @@ void frontParser_handleMidiMessage(void)
          // --AS **PATROT note that the only valid values for the following are listed in
          // the modTargets array in the AVR code
             uint8_t value = ((upper&0x01)<<7) | lower;
-         
             uint8_t lfoNr = (upper&0xfe)>>1;
-            preset_storeLfoDestinationIngress(lfoNr, value);
-            
-            if(!applyLive)
-            {
-               /* RESTORE: Endpoint-copy automation target sidebands are stored only.
-                  They must not touch the currently sounding modulation nodes. */
-            }
-            else
-            {
-               switch(lfoNr)
-               {
-                  case 0:
-                  case 1:
-                  case 2:	modNode_setDestination(&voiceArray[lfoNr].lfo.modTarget, value);
-                     break;
-                  case 3:	modNode_setDestination(&snareVoice.lfo.modTarget,value);		
-                     break;
-                  case 4:	modNode_setDestination(&cymbalVoice.lfo.modTarget, value);		
-                     break;
-                  case 5:	modNode_setDestination(&hatVoice.lfo.modTarget, value);			
-                     break;
-                  default:
-                     break;
-               }
-            }
+
+            frontParser_applyLfoTarget(lfoNr, value, applyLive);
          }
          break; // case FRONT_CC_LFO_TARGET
    
@@ -2217,21 +2242,8 @@ void frontParser_handleMidiMessage(void)
          // the modTargets array in the AVR code
             uint8_t value = ((upper&0x01)<<7) | lower;
             uint8_t velModNr = (upper&0xfe)>>1;
-            preset_storeVelocityDestinationIngress(velModNr, value);
-            if(!applyLive)
-            {
-               /* RESTORE: Endpoint-copy automation target sidebands are stored only.
-                  They must not touch the currently sounding modulation nodes. */
-            }
-            else
-            {
-               /* Voice morph is not a live velocity modulation target; keep
-                  PAR_MORPH_* out of the generic velocity node. */
-               if(value >= PAR_MORPH_DRUM1 && value <= PAR_MORPH_HIHAT)
-                  modNode_setDestination(&velocityModulators[velModNr], PAR_NONE);
-               else
-                  modNode_setDestination(&velocityModulators[velModNr], value);
-            }
+
+            frontParser_applyVelocityTarget(velModNr, value, applyLive);
 	         }
          break;
    
