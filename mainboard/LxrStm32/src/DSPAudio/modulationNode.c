@@ -256,6 +256,21 @@ void modNode_setDestination(ModulationNode* vm, uint16_t dest)
       dest = PAR_NONE;
    }
 
+   /* VELOCITY DESTINATION IS NOT A TARGET  (Session 042)
+      WHAT: any node (LFO or velocity) aimed at PAR_VEL_DEST_1..6 gets PAR_NONE.
+      WHY:  those parameters hold a raw parameter number. Modulating it does
+            arithmetic on the number, so velocity jumps to unrelated
+            parameters and leaves them at modulated values (the original value
+            is only restored through this function). The AVR modTargets[]
+            list still offers them, and removing the entries would shift the
+            stored selector of every later target in saved kits, so they are
+            neutralised here instead. LFO voice/target were already removed
+            from the list. */
+   if(dest >= PAR_VEL_DEST_1 && dest <= PAR_VEL_DEST_6)
+   {
+      dest = PAR_NONE;
+   }
+
    if(!isVelocityNode
       && vm->destination < END_OF_SOUND_PARAMETERS
       && parameterArray[vm->destination].type == TYPE_UINT8_VMORPH)
