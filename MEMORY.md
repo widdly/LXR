@@ -101,7 +101,7 @@ make firmware
 
 **Current status after Session 042 closeout (2026-12-02)**: on `midi-kit-dump`, LFO/velocity dst received over Global MIDI are applied like front-panel target edits (`frontParser_applyLfoTarget()`/`frontParser_applyVelocityTarget()`), the 18 selectors are transmitted again, and `modNode_setDestination()` refuses `PAR_VEL_DEST_1..6` as a target. **Not hardware-tested.** Never reorder `modTargets[]`. Detail: `knowledge_files/log_archive/042_SESSION_HANDOFF_LOG.md`.
 
-**Current status after Session 041 closeout (2026-12-02)**: Global NRPN 97 kit dump on local branch `midi-kit-dump` (on top of `lxr02-sound-ports`, not pushed), **not hardware-tested**. NRPN 97 queues the current kit image (`kitEndpointParams[]`) into the menu TX queue (`outputControl_queueKitDumpTx()`), sent as ordinary Global CC/NRPN under the menu TX gate. Detail and checklist: `knowledge_files/log_archive/041_SESSION_HANDOFF_LOG.md`.
+**Current status after Session 041 closeout (2026-12-02)** (superseded: NRPN 97 was removed in Session 043 and replaced by the SysEx kit dump): Global NRPN 97 kit dump on local branch `midi-kit-dump` (on top of `lxr02-sound-ports`, not pushed), **not hardware-tested**. NRPN 97 queues the current kit image (`kitEndpointParams[]`) into the menu TX queue (`outputControl_queueKitDumpTx()`), sent as ordinary Global CC/NRPN under the menu TX gate. Detail and checklist: `knowledge_files/log_archive/041_SESSION_HANDOFF_LOG.md`.
 
 Canonical current WIP docs:
 - `knowledge_files/log_archive/043_SESSION_HANDOFF_LOG.md`
