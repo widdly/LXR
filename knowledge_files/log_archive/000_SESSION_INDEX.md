@@ -49,6 +49,7 @@
 | 038 | 2026-09-26 | local branch `dev-roll-midi` (on `43ab929`, uncommitted), build- and host-harness-verified (hardware pending) | Fixed user-reported stuck MIDI rolls (Octatrack): NOTE_ON velocity 0 was counted as a second press. It is now a note-off, MIDI roll holds are keyed per `(channel, note)` with captured voice masks, sequencer stop clears all MIDI roll holds, MIDI rolls play on a private clock while stopped, and a roll held through start no longer double-hits the downbeat |
 | 039 | 2026-10-16 | local branch `dev-roll-midi` (P1/P2 + plans in `cdc5242`; P3 staged, uncommitted), build- and host-harness-verified (hardware pending) | ¢ RxFilter twins swap Global CC38 to NRPN 96 (Elektron NRPN fix); RPN-null swallow; NRPN 94/95 roll note/velocity + PERF display sync; imported-sample FM; Hihat modulator re-arm; RX filter C now gates all incoming CCs; TX filter C now transmits menu edits as Global CC/NRPN; whole-message DIN/USB MIDI out and USB IN completion/timeout fix |
 | 040 | 2026-12-02 | local branch `lxr02-sound-ports` (7 commits on `master` `54f3356`, not pushed), build-verified (hardware pending) | LXR-02 voice sound ports: SVF NaN guard, FILTER_OFF early return, tri/saw/rec start phase, FM modulator phase reset, FILTER_GAIN 0x7fff, drum 1-3 vol/drive smoothing; 4 `LXR02_*` compile-time switches |
+| 041 | 2026-12-02 | local branch `midi-kit-dump` (on `lxr02-sound-ports`, not pushed), build-verified (hardware pending) | NRPN 97 kit dump: the current kit sent as Global CC/NRPN through the menu TX queue, for the lxr-editor Get button |
 
 ---
 
@@ -213,6 +214,10 @@ Three planned phases on `dev-roll-midi`. P1: ¢ RxFilter twins (encoder-only) th
 ### 040 — LXR-02 Voice Sound Ports (2026-12-02)
 Ported the voice-sound changes of the LXR-02 firmware (`erica-synths/lxr-desktop-app`, GPL-3.0) as one commit each on local branch `lxr02-sound-ports`. Unconditional: SVF NaN/Inf state guard, `FILTER_OFF` early return. Switchable in `config.h` (default 1): tri/saw/rec start phase 1/4 cycle, FM modulator phase reset (drum 1-3, hihat; overrides the Session 039 hihat choice), `FILTER_GAIN` 0x7fff, drum 1-3 per-sample vol/distortion smoothing. LXR-02 `REAL_FS` tuning, PWM, triggered pan and ecc83 deliberately not ported. AVR untouched. Not hardware-tested.
 - **Find here**: `LXR02_OSC_START_PHASE`, `OSC_WAVETABLE_START_PHASE`, `LXR02_MOD_PHASE_RESET`, `LXR02_FILTER_GAIN`, `LXR02_SMOOTH_VOL_DRIVE`, `svf_sanitizeState()`, `FILTER_OFF`, `calcDistBlockSmoothed()`, `REAL_FS` 44140 vs 44002.76, PWM/sample index collision, switch-matrix `.text` sizes
+
+### 041 — NRPN 97 Kit Dump (2026-12-02)
+Global NRPN 97 (any value) queues every Global-addressable sound parameter of the current kit image into the Session 039 menu TX queue, so an editor can read the kit after a load. Same gate (txf C, Global ch; request needs rxf C), pacing, coalescing and DIN/USB output as menu TX; the 18 target selectors stay excluded. STM only. Not hardware-tested.
+- **Find here**: `GLOBAL_MIDI_NRPN_KIT_DUMP`, `outputControl_queueKitDumpTx()`, `kitEndpointParams`, menu TX queue reuse, why not SysEx, editor Get button
 
 ---
 
