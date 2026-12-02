@@ -34,6 +34,7 @@
 #include "usb_manager.h"
 #include <string.h>
 #include "globals.h"	/* systick_ticks (Session 039 P3 USB timeout) */
+#include "MidiKitDump.h"	/* kitDump_blocksUsb() (Session 043) */
 
 enum {
 	USB_NOT_DETECTED,
@@ -197,7 +198,9 @@ void usb_sendMidi(MidiMsg msg)
 	   ACCESSORS: outputControl_sendMidi(), midiParser_parseMidiMessage()
 	              routing, midiParser_handleDinRealtime() routing (main loop).
 	   AFFILIATES: usb_flushMidi(), usb_midiTxFree(). */
-	if(usb_midiTxFree() < 4u)
+	/* A SysEx kit dump is streaming (Session 043): only realtime may go
+	   between its packets; anything else would be lost inside the dump. */
+	if(usb_midiTxFree() < 4u || (kitDump_blocksUsb() && msg.status < 0xF8))
 	{
 		usb_midiTxDropCount++;
 		return;

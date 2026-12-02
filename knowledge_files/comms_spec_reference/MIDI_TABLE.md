@@ -477,9 +477,11 @@ The transmit address is the **inverse of the receive tables** (`globalMidiParser
 
 ### Modulation targets (Session 042)
 
-- **Value domain:** velocity `dst` (NRPN 21–26), LFO `voi` (NRPN 33–38) and LFO `dst` (NRPN 39–44) carry the same byte the menu stores. For `dst` that is the index into the AVR `modTargets[]` list (`Menu/Cc2Text.c`), which `preset_modTargetParams[]` (STM `Preset/ParameterArray.c`) mirrors entry for entry (211 entries, checked in Session 042). `voi` is 1–6.
-- **Receive:** after the normal store, `globalMidiParser_applyRawParameter()` resolves a `dst` index with `preset_resolveAutomationTargetSelector()` and applies it through `frontParser_applyLfoTarget()` / `frontParser_applyVelocityTarget()`, the same code the front panel's `CC_LFO_TARGET` / `CC_VELO_TARGET` use. LFO `voi` is stored only: it narrows the menu's `dst` list, and the `dst` index already identifies the voice.
-- **Transmit:** menu edits and the NRPN 97 kit dump include all 18.
+- **Stored domain:** the menu stores `dst` as the index into the AVR `modTargets[]` list (`Menu/Cc2Text.c`), which `preset_modTargetParams[]` (STM `Preset/ParameterArray.c`) mirrors entry for entry (211 entries, checked in Session 042). `voi` is 1–6.
+- **MIDI domain (Session 043):** indices reach 210, a data byte stops at 127, so velocity `dst` (NRPN 21–26) and LFO `dst` (NRPN 39–44) travel **voice-relative**: 0 = off, n = the n-th entry of the voice's section. Sections (first..last index): voice 1 2..36, voice 2 37..71, voice 3 72..106, voice 4 107..140, voice 5 141..175, voice 6 176..210. The voice is the LFO's stored `voi` (NRPN 33–38) for LFO `dst`, and the velocity's own voice for velocity `dst`. A received n past the section end is off. Conversion: `globalMidiParser_rxValue()` / `globalMidiParser_txValue()`. Send `voi` before `dst`.
+- **STM → AVR echo:** a parameter echo value above 127 is preceded by `SEQ_CC 0x74 1` (PARAM_MSB) and sent as 7 bits; the AVR ORs bit 7 into the next PARAM_CC/PARAM_CC2.
+- **Receive:** after converting and the normal store, `globalMidiParser_applyRawParameter()` resolves a `dst` index with `preset_resolveAutomationTargetSelector()` and applies it through `frontParser_applyLfoTarget()` / `frontParser_applyVelocityTarget()`, the same code the front panel's `CC_LFO_TARGET` / `CC_VELO_TARGET` use. LFO `voi` is stored only: it narrows the menu's `dst` list, and the `dst` index already identifies the voice.
+- **Transmit:** menu edits include all 18.
 - **Velocity `dst` is not a modulation target:** `modNode_setDestination()` maps any LFO or velocity target of `PAR_VEL_DEST_1..6` (selectors 11, 46, 81, 119, 148, 183) to `PAR_NONE`. Modulating it did arithmetic on a parameter number. The `modTargets[]` entries stay, so saved selector indices do not shift.
 
 ### ¢ mirror
@@ -514,3 +516,15 @@ DIN: `uart_sendMidi()` drops the entire message when `fifo_freeSpace()` is insuf
 ### Not transmitted
 
 Received MIDI (DIN or USB) is never re-transmitted (except by `mrt` routing). Only menu-originated changes trigger TX: sound-parameter edits tagged with AVR opcodes `0xca`/`0xcb`, and the menu-only PERF opcodes `FRONT_SEQ_ROLL_RATE/_NOTE/_VELOCITY` and `FRONT_SEQ_SET_GLOBAL_MORPH_MSB`. Values only stored while temporary playback is active (not applied live) are not transmitted. File loads, voice loads, automation playback, the armed-step revert, LFOs, and preset restores all use the plain opcodes (`MIDI_CC`/`CC_2`) and are never transmitted.
+
+## SysEx kit dump (Session 043)
+
+Replaces the Session 041 NRPN 97 dump. Code: `MIDI/MidiKitDump.c`.
+
+- **Request:** `F0 7D 4C 58 52 01 F7` (7D = non-commercial id, `4C 58 52` = "LXR"). Accepted on DIN and USB regardless of channel and rxf.
+- **Reply** (to the requesting port only, ~469 bytes):
+  `F0 7D 4C 58 52 02 <ver=1> <count hi> <count lo> <count × (value hi, value lo)> <checksum> F7`
+  - count = `END_OF_KIT_PARAMETERS` (229); values are `kitEndpointParams[0..229)` of the current kit image, in raw parameter order: the same bytes a `.SND` kit file holds after its 8-byte name. `dst` values are in the stored (index) domain, not voice-relative.
+  - hi = v >> 7, lo = v & 0x7F. checksum = sum of all bytes from `ver` to the last value byte, & 0x7F.
+- **While streaming:** the reply is sent from the main loop as output space allows. On that port only realtime (F8–FF) may go between its bytes; other output is dropped, and the menu TX queue holds its edits until the reply ends. A request during a reply is ignored.
+- Other SysEx is ignored (still forwarded by mrt routing as before).

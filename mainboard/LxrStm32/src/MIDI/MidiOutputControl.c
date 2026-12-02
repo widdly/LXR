@@ -51,6 +51,7 @@
 #include "GlobalMidiParser.h"      /* globalMidiParser_getTxAddress(), GLOBAL_MIDI_NRPN_* (Session 039 P3) */
 #include "Preset/ParameterArray.h" /* END_OF_SOUND_PARAMETERS (menu TX slots) */
 #include <string.h>                /* memset (menu TX queue) */
+#include "MidiKitDump.h"           /* kitDump_blocks*() (Session 043) */
 //#include "LCD_driver.h"
 
 /* Live voice activity state consumed by the parser and LED feedback paths. */
@@ -212,6 +213,11 @@ void outputControl_serviceMenuTx(void)
    uint16_t scanned;
 
    if(outputControl_menuTxPending == 0)
+      return;
+
+   /* Hold queued edits while a SysEx kit dump streams (Session 043); they
+      stay dirty and go out after it. */
+   if(kitDump_blocksDin() || kitDump_blocksUsb())
       return;
 
    channel = outputControl_menuTxChannel();

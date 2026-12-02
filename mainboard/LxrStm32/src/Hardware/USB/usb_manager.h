@@ -65,6 +65,9 @@ void usb_flushMidi();
    ACCESSORS: usb_sendMidi(), outputControl_serviceMenuTx().
    AFFILIATES: usb_flushMidi(), usb_MidiInWrPtr/RdPtr. */
 uint8_t usb_midiTxFree(void);
+/* Raw byte into the USB MIDI IN ring; caller checks usb_midiTxFree() and
+   writes whole 4-byte events (MidiKitDump.c SysEx stream, Session 043). */
+void usb_sendByte(uint8_t byte);
 
 /* USB MIDI busy timeout: 20 SysTicks x 250 us = 5 ms (Session 039 P3,
    user decision). After this, usb_flushMidi() assumes the host stopped

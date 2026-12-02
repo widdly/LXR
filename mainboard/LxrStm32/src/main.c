@@ -64,6 +64,7 @@
 #include "usb_manager.h"
 #include "MidiParser.h"
 #include "MidiOutputControl.h"	/* outputControl_serviceMenuTx() (Session 039 P3) */
+#include "MidiKitDump.h"	/* kitDump_service() (Session 043) */
 
 #include "TriggerOut.h"
 #include <string.h>
@@ -293,6 +294,8 @@ int main(void)
 		   DIN bytes / 4-12 USB bytes) and an O(slots) scan only when work is
 		   pending. See outputControl_serviceMenuTx(). */
 		outputControl_serviceMenuTx();
+		/* SysEx kit dump reply: fills free DIN/USB space, bounded by it. */
+		kitDump_service();
 		usb_tick();
 
 		//process midi on midi port

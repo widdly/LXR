@@ -38,6 +38,7 @@
 #include "FIFO.h"
 #include "frontPanelReceivingProtocol.h"
 #include "config.h"
+#include "MidiKitDump.h"	/* kitDump_blocksDin() (Session 043) */
 
  /* USART2 MIDI configured as follow:
 	 - BaudRate = 31250 baud
@@ -232,7 +233,10 @@ void uart_sendMidi(MidiMsg msg)
 	              routing, midiParser_handleDinRealtime() routing (all main
 	              loop; single producer).
 	   AFFILIATES: fifo_freeSpace(), uart_sendMidiByte(), USART2 TXE ISR. */
-	if(fifo_freeSpace(&fifo_midiTx) < (uint8_t)(1u + msg.bits.length))
+	/* A SysEx kit dump is streaming (Session 043): only realtime bytes may
+	   go between SysEx bytes; anything else would end or corrupt the dump. */
+	if(fifo_freeSpace(&fifo_midiTx) < (uint8_t)(1u + msg.bits.length)
+	   || (kitDump_blocksDin() && msg.status < 0xF8))
 	{
 		uart_midiTxDropCount++;
 		return;

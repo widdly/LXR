@@ -52,6 +52,7 @@
 #include "valueShaper.h"
 #include "modulationNode.h"
 #include "usb_manager.h"
+#include "MidiKitDump.h"   /* SysEx kit dump request (Session 043) */
 // front-panel opcodes are owned by uARTFrontSYX/frontPanelReceivingProtocol.h
  #define MORPH_CC        0xac
  #define VOICE_CC			0xb4
@@ -580,8 +581,12 @@ void midiParser_parseMidiMessage(MidiMsg msg)
       }
    }
 
+   /* SysEx: only the kit dump request is interpreted (Session 043,
+      MidiKitDump.h); all SysEx stops here. */
+   if(kitDump_rxMessage(msg))
+      return;
    if(msg.bits.sysxbyte)
-      return; // no further action needed. we don't interpret sysex data right now
+      return;
 
 // --AS FILT filter messages here. Filter inline below to be more optimal
 // we are interested in the low nibble since we are Rx here
