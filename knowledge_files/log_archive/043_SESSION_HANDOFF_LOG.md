@@ -15,7 +15,7 @@
 - **dst over MIDI didn't fit (Session 042 bug):** LFO dst / velocity dst selectors are `modTargets[]` indices up to 210; a CC/NRPN data byte stops at 127. Snare, Clap/Cym and Hihat targets (107..210) could not be sent or received.
 - **STM → AVR echo:** `frontPanelSending_sendParameterEcho()` sent the value byte raw. A value above 127 there is a status byte to the AVR parser.
 - **USB SysEx is not handled in the ISR:** `usbd_midi_DataOut()` queues SysEx packets (CIN 4–7) into `usb_MidiMessages[]` like other messages. They reach `midiParser_parseMidiMessage()` from the main loop, first byte in `status`, so no ISR work is needed.
-- **NRPN 97 dump replaced:** the user did not want the kit sent as ordinary CC/NRPN (Session 041). Its add and remove commits were squashed out of the branch history (backup: `backup/midi-kit-dump-before-squash`).
+- **NRPN 97 dump replaced:** the user did not want the kit sent as ordinary CC/NRPN (Session 041). Its add and remove commits were squashed out of the branch history.
 
 ## Changes
 

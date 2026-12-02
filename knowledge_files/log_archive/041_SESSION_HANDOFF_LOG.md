@@ -35,7 +35,7 @@ SysEx was not used. The reply format is the one editors already decode, and no U
 | `MIDI/MidiOutputControl.c/.h` | `outputControl_queueKitDumpTx()` |
 | `comms_spec_reference/MIDI_TABLE.md` | NRPN 97 row, valid range, re-transmit exception |
 
-Commits: `ec81490` (code + spec), `3d77d31` (`FIRMWARE.BIN`). Both were squashed out of `midi-kit-dump` in Session 043 (the dump was replaced by SysEx); backup branch `backup/midi-kit-dump-before-squash` still has them.
+Commits: `ec81490` (code + spec), `3d77d31` (`FIRMWARE.BIN`). Both were squashed out of `midi-kit-dump` in Session 043 (the dump was replaced by SysEx) (the backup branch was deleted afterwards).
 
 ## Hardware Checklist (pending)
 
