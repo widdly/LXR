@@ -75,6 +75,19 @@ void globalMidiParser_setCc38Swap(uint8_t enabled);
                GlobalMidiParser.c, MIDI_TABLE.md. */
 uint8_t globalMidiParser_getTxAddress(uint16_t rawParam, uint8_t *number);
 
+/* GLOBAL MIDI VALUE DOMAIN  (Session 043)
+   WHAT: converts a raw parameter value between the stored domain and the
+         Global MIDI data byte. Only LFO dst (PAR_TARGET_LFO1..6) and velocity
+         dst (PAR_VEL_DEST_1..6) differ: on MIDI they are voice-relative
+         (preset_targetSelectorToRelative()). An LFO uses its stored voi
+         (PAR_VOICE_LFOn in the current kit image); velocity uses its own voice.
+         Every other parameter passes through unchanged.
+   WHY:  selectors reach 210; a MIDI data byte stops at 127.
+   ACCESSORS: rx - globalMidiParser_applyRawParameter();
+              tx - outputControl_serviceMenuTx(). */
+uint8_t globalMidiParser_rxValue(uint16_t rawParam, uint8_t midiValue);
+uint8_t globalMidiParser_txValue(uint16_t rawParam, uint8_t rawValue);
+
 /* Shared MTC watchdog used by the sequencer and parser coordination layer. */
 void midiParser_checkMtc(void);
 

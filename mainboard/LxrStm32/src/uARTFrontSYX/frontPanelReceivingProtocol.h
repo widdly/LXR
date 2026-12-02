@@ -233,6 +233,7 @@ byte3, data2 byte: xbbbbbbb : b=macro mod target value lower 7 bits or top level
 #define FRONT_SEQ_REPORT_ROLL_RATE       0x71	// report roll rate (0..15) back to AVR
 #define FRONT_SEQ_REPORT_ROLL_NOTE       0x72	// report roll note back to AVR
 #define FRONT_SEQ_REPORT_ROLL_VELOCITY   0x73	// report roll velocity back to AVR
+#define FRONT_SEQ_REPORT_PARAM_MSB       0x74	// next PARAM_CC/PARAM_CC2 value has bit 7 set (Session 043)
 
 #define FRONT_SEQ_TMP_KIT_ENDPOINT_BOTH 0x00	// copy both endpoints
 #define FRONT_SEQ_TMP_KIT_ENDPOINT_FRONT_ONLY 0x01	// copy only the kit/front endpoint

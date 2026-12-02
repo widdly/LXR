@@ -132,7 +132,11 @@ void frontPanelSending_sendBankChange(uint8_t bankCode, uint8_t value)
 
 void frontPanelSending_sendParameterEcho(uint16_t paramNr, uint8_t value)
 {
-   /* Parameter echo packet with the live low/high parameter split preserved. */
+   /* Parameter echo packet with the live low/high parameter split preserved.
+      A value above 127 (dst selectors for Snare, Clap/Cym, Hihat) cannot ride
+      in the data byte: announce bit 7 first (Session 043), send the low 7 bits. */
+   if(value & 0x80)
+      frontPanelSending_sendTriplet(FRONT_SEQ_CC, FRONT_SEQ_REPORT_PARAM_MSB, 1);
    if(paramNr < 128)
    {
       frontPanelSending_sendByte(PARAM_CC);
@@ -144,7 +148,7 @@ void frontPanelSending_sendParameterEcho(uint16_t paramNr, uint8_t value)
       frontPanelSending_sendByte((uint8_t)(paramNr - 128));
    }
 
-   frontPanelSending_sendByte(value);
+   frontPanelSending_sendByte((uint8_t)(value & 0x7f));
 }
 
 void frontPanelSending_sendPatchReset(void)

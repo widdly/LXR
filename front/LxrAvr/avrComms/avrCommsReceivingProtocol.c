@@ -39,6 +39,8 @@ static uint16_t avrCommsParser_restoreCount = 0;
 static uint16_t avrCommsParser_restoreMorphCount = 0;
 static uint8_t avrCommsParser_reportGlobalMorphLsb = 0;
 static uint8_t avrCommsParser_reportVoiceMorphLsb[6] = {0};
+/* Bit 7 for the next PARAM_CC/PARAM_CC2 value (Session 043, SEQ_REPORT_PARAM_MSB). */
+static uint8_t avrCommsParser_paramMsb = 0;
 // DEBUG
 
 uint8_t avrCommsParser_isRestoreActive(void)
@@ -559,6 +561,10 @@ void avrComms_parseData(uint8_t data)
                      menu_repaint();
                      break;
 
+                  case SEQ_REPORT_PARAM_MSB:
+                     avrCommsParser_paramMsb = 0x80;
+                     break;
+
                   case SEQ_SET_PAT_BEAT:
                      parameter_values[PAR_PATTERN_BEAT] = avrCommsParser_command.data2;
                      menu_repaint();
@@ -824,16 +830,20 @@ void avrComms_parseData(uint8_t data)
             */
             else if(avrCommsParser_command.status == PARAM_CC)
             {
-               parameter_values[avrCommsParser_command.data1]=avrCommsParser_command.data2;
-               parameters2[avrCommsParser_command.data1]=avrCommsParser_command.data2;
+               const uint8_t v = (uint8_t)(avrCommsParser_command.data2 | avrCommsParser_paramMsb);
+               avrCommsParser_paramMsb = 0;
+               parameter_values[avrCommsParser_command.data1]=v;
+               parameters2[avrCommsParser_command.data1]=v;
                menu_repaint();
             
             }
             
             else if(avrCommsParser_command.status == PARAM_CC2)
             {
-               parameter_values[avrCommsParser_command.data1+128]=avrCommsParser_command.data2;
-               parameters2[avrCommsParser_command.data1+128]=avrCommsParser_command.data2;
+               const uint8_t v = (uint8_t)(avrCommsParser_command.data2 | avrCommsParser_paramMsb);
+               avrCommsParser_paramMsb = 0;
+               parameter_values[avrCommsParser_command.data1+128]=v;
+               parameters2[avrCommsParser_command.data1+128]=v;
                menu_repaint();
             
             }

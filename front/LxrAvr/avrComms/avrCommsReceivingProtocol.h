@@ -281,6 +281,7 @@ byte3, data2 byte: xbbbbbbb : b=macro mod target value lower 7 bits or top level
 #define SEQ_REPORT_ROLL_RATE       0x71	// STM reports roll rate (0..15)
 #define SEQ_REPORT_ROLL_NOTE       0x72	// STM reports roll note
 #define SEQ_REPORT_ROLL_VELOCITY   0x73	// STM reports roll velocity
+#define SEQ_REPORT_PARAM_MSB       0x74	// next PARAM_CC/PARAM_CC2 value has bit 7 set (Session 043)
 
 #define SEQ_TMP_KIT_AUTOMATION_NONE 0x00	// no automation sideband in the temp-kit copy
 #define SEQ_TMP_KIT_AUTOMATION_FRONT_ENDPOINT 0x01	// temp-kit front-endpoint automation sideband

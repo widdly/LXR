@@ -992,6 +992,34 @@ uint8_t preset_isVoiceParameter(uint16_t param)
    return 0;
 }
 
+/* Per-voice sections of preset_modTargetParams[] (first, last selector).
+   Mirror of AVR modTargetVoiceOffsets[] (Menu/Cc2Text.c); keep identical. */
+static const uint8_t preset_modTargetVoiceRange[6][2] = {
+   {   2,  36 }, {  37,  71 }, {  72, 106 }, { 107, 140 }, { 141, 175 }, { 176, 210 },
+};
+
+/* TARGET SELECTOR <-> VOICE-RELATIVE (Session 043); see ParameterArray.h. */
+uint8_t preset_targetSelectorFromRelative(uint8_t voice, uint8_t rel)
+{
+   uint16_t selector;
+
+   if(rel == 0 || voice < 1 || voice > 6)
+      return 0;
+   selector = (uint16_t)(preset_modTargetVoiceRange[voice - 1][0] + rel - 1);
+   if(selector > preset_modTargetVoiceRange[voice - 1][1])
+      return 0;
+   return (uint8_t)selector;
+}
+
+uint8_t preset_targetSelectorToRelative(uint8_t voice, uint8_t selector)
+{
+   if(voice < 1 || voice > 6)
+      return 0;
+   if(selector < preset_modTargetVoiceRange[voice - 1][0] || selector > preset_modTargetVoiceRange[voice - 1][1])
+      return 0;
+   return (uint8_t)(selector - preset_modTargetVoiceRange[voice - 1][0] + 1);
+}
+
 uint16_t preset_resolveAutomationTargetSelector(uint8_t selector)
 {
    if(selector >= (sizeof(preset_modTargetParams) / sizeof(preset_modTargetParams[0])))

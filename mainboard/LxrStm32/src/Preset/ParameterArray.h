@@ -461,6 +461,20 @@ uint8_t preset_firstVoiceForMask(uint8_t voiceMask);
 uint8_t preset_voiceMaskForParameter(uint16_t param);
 uint8_t preset_isVoiceParameter(uint16_t param);
 uint16_t preset_resolveAutomationTargetSelector(uint8_t selector);
+
+/* TARGET SELECTOR <-> VOICE-RELATIVE  (Session 043)
+   WHAT: LFO dst / velocity dst selectors (modTargets[] indices, up to 210) as
+         a 7-bit, voice-relative value for MIDI: 0 = off, n = the n-th target
+         of that voice's section (preset_modTargetVoiceRange[], a mirror of the
+         AVR modTargetVoiceOffsets[]).
+   WHY:  a CC/NRPN data byte carries 0..127; Snare, Clap/Cym and Hihat
+         targets are selectors 107..210.
+   INPUT:  voice 1..6; rel 0..127 / selector.
+   OUTPUT: selector (0 if off or out of the section) / rel (0 if the
+           selector is outside the voice's section).
+   ACCESSORS: globalMidiParser_rxValue(), globalMidiParser_txValue(). */
+uint8_t preset_targetSelectorFromRelative(uint8_t voice, uint8_t rel);
+uint8_t preset_targetSelectorToRelative(uint8_t voice, uint8_t selector);
 uint8_t preset_selectorForAutomationTargetDestination(uint16_t destination);
 uint8_t preset_voiceSelectorForAutomationTargetDestination(uint16_t destination,
                                                            uint8_t fallback);

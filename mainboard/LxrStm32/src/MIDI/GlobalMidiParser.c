@@ -10,6 +10,7 @@
 #include "MidiParser.h"
 #include "Preset/ParameterArray.h"
 #include "Preset/ParameterIngress.h"
+#include "Preset/KitState.h"          /* LFO voi for dst conversion (Session 043) */
 #include "clockSync.h"
 #include "globals.h"
 #include "mixer.h"
@@ -312,6 +313,32 @@ static uint16_t globalMidiParser_midiApplyParamFromRaw(uint16_t rawParam)
    return GLOBAL_MIDI_RAW_UNMAPPED;
 }
 
+/* Voice (1..6) whose target section a dst parameter uses; 0 = not a dst. */
+static uint8_t globalMidiParser_targetVoice(uint16_t rawParam)
+{
+   if(rawParam >= PAR_VEL_DEST_1 && rawParam <= PAR_VEL_DEST_6)
+      return (uint8_t)(rawParam - PAR_VEL_DEST_1 + 1);
+   if(rawParam >= PAR_TARGET_LFO1 && rawParam <= PAR_TARGET_LFO6)
+   {
+      const uint8_t voi = preset_getCurrentImageKitState()->kitEndpointParams[PAR_VOICE_LFO1 + (rawParam - PAR_TARGET_LFO1)];
+      return (voi >= 1 && voi <= 6) ? voi : (uint8_t)(rawParam - PAR_TARGET_LFO1 + 1);
+   }
+   return 0;
+}
+
+/* GLOBAL MIDI VALUE DOMAIN (Session 043); see GlobalMidiParser.h. */
+uint8_t globalMidiParser_rxValue(uint16_t rawParam, uint8_t midiValue)
+{
+   const uint8_t voice = globalMidiParser_targetVoice(rawParam);
+   return voice ? preset_targetSelectorFromRelative(voice, midiValue) : midiValue;
+}
+
+uint8_t globalMidiParser_txValue(uint16_t rawParam, uint8_t rawValue)
+{
+   const uint8_t voice = globalMidiParser_targetVoice(rawParam);
+   return voice ? preset_targetSelectorToRelative(voice, rawValue) : rawValue;
+}
+
 /* Global MIDI lookup tables yield raw Preset ids. Store that raw id first,
    then apply its MIDI-shaped equivalent to the live DSP switch. Keeping these
    operations separate prevents updateOriginalValue from storing a low MIDI
@@ -327,6 +354,10 @@ static void globalMidiParser_applyRawParameter(uint16_t rawParam,
 
    if(midiApplyParam == GLOBAL_MIDI_RAW_UNMAPPED)
       return;
+
+   /* dst arrives voice-relative (Session 043); from here on the value is in
+      the stored selector domain. */
+   value = globalMidiParser_rxValue(rawParam, value);
 
    if(updateOriginalValue)
    {

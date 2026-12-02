@@ -231,7 +231,10 @@ void outputControl_serviceMenuTx(void)
       if(outputControl_menuTxDirty[slot >> 3] & mask)
       {
          uint8_t number = 0;
-         const uint8_t value = outputControl_menuTxValue[slot];
+         /* dst goes out voice-relative (Session 043) */
+         const uint8_t value = (slot < END_OF_SOUND_PARAMETERS)
+            ? globalMidiParser_txValue(slot, outputControl_menuTxValue[slot])
+            : outputControl_menuTxValue[slot];
          const uint8_t kind = outputControl_menuTxResolve(slot, &number);
 
          if(kind != GLOBAL_MIDI_TX_NONE)
